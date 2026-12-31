@@ -10,7 +10,7 @@ jobs:
       fail-fast: false
       matrix:
         java: [17, 25]
-        ref: [ sc-array-compound-assign, sc-narrow-inc ]
+        ref: [ sc-array-result, sc-byte-short-inc ]
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -28,8 +28,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { ref: sc-array-compound-assign, t: ArraysAndCollectionsStaticCompileTest, n: 2 }
-          - { ref: sc-narrow-inc, t: BugsStaticCompileTest, n: 1 }
+          - { ref: sc-array-result, t: ArraysAndCollectionsStaticCompileTest, n: 2 }
+          - { ref: sc-byte-short-inc, t: BugsStaticCompileTest, n: 1 }
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
