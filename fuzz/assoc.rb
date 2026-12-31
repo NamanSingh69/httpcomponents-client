@@ -6,7 +6,7 @@ ActiveRecord::Base.establish_connection(case A
   when "sqlite3" then { adapter: "sqlite3", database: ":memory:" }
   when "postgresql" then { adapter: "postgresql", host: "127.0.0.1", username: "postgres", password: "pw", database: "postgres" }
   else { adapter: A, host: "127.0.0.1", username: "root", password: "pw", database: "fuzz" } end)
-ActiveRecord::Schema.verbose = false
+ActiveRecord::Schema.verbose = false; ActiveRecord.where_association_uses_subquery = true
 def schema
   ActiveRecord::Schema.define do
     create_table(:authors, force: true) { |t| t.string :name; t.integer :grade; t.integer :mentor_id; t.integer :fav_id }
@@ -119,8 +119,11 @@ while Time.now - T0 < LIMIT
       chk("joins merge", "#{pt} merge #{c2} #{v2.inspect} neg #{ng2}", want, -> { q.joins(nme).merge(m2).to_sql }) { q.joins(nme).merge(m2).distinct.order(:id).ids }
     end
     chk("missing", "#{t}.where.missing(#{nme})", joined.select { |_, x| x.empty? }.keys, -> { q.where.missing(nme).to_sql }) { q.where.missing(nme).order(:id).ids }
-    chk("associated", "#{t}.where.associated(#{nme})", joined.reject { |_, x| x.empty? }.keys.sort, -> { q.where.associated(nme).to_sql }) { q.where.associated(nme).order(:id).ids.uniq }
-    if (rec = full.rnd) && r.collection?
+    chk("associated", "#{t}.where.associated(#{nme})", joined.reject { |_, x| x.empty? }.keys.sort, -> { q.where.associated(nme).to_sql }) { q.where.associated(nme).order(:id).ids }
+    hit = joined.select { |_, x| x.any? { |z| p2.(z) } }.keys
+    chk("associated block", "#{t}.where.associated(#{nme}) #{c2} #{v2.inspect} #{ng2}", hit, -> { q.where.associated(nme) { app(self, c2, v2, ng2) }.to_sql }) { q.where.associated(nme) { app(self, c2, v2, ng2) }.order(:id).ids }
+    chk("missing block", "#{t}.where.missing(#{nme}) #{c2} #{v2.inspect} #{ng2}", joined.keys - hit, -> { q.where.missing(nme) { app(self, c2, v2, ng2) }.to_sql }) { q.where.missing(nme) { app(self, c2, v2, ng2) }.order(:id).ids }
+    if full.any? && r.collection? && (rec = full.rnd)
       cl = rec.public_send(nme).to_a; get = -> { rec.class.find(rec.id).public_send(nme) }; a = get.(); u = "#{k}.find(#{rec.id}).#{nme}"
       chk("coll", u, [cl.size, cl.any?, cl.size, cl.map(&:id).sort, cl.map(&:id).sort]) { [get.().count, get.().exists?, get.().size, get.().ids.sort, get.().pluck(:id).sort] }
       sel = cl.select { p2.(_1) }; chk("coll where", "#{u} #{c2} #{v2.inspect} #{ng2}", [sel.map(&:id).sort, sel.size], -> { app(a, c2, v2, ng2).to_sql }) { z = app(a, c2, v2, ng2); [z.map(&:id).sort, z.count] }
