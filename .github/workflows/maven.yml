@@ -114,5 +114,5 @@ jobs:
         mkdir -p ~/.m2
         printf '<toolchains><toolchain><type>jdk</type><provides><version>17</version></provides><configuration><jdkHome>%s</jdkHome></configuration></toolchain></toolchains>' "$JAVA_HOME" > ~/.m2/toolchains.xml
         git checkout -q ba20b74e4d1a7bf8a10aa67b50d365a8c5799268 -- httpclient5-cache/src/main
-        if ./mvnw -B -ntp -DjavaVersion=17 -pl httpclient5-cache -am test -Dtest=TestAsyncCachingExecChain,TestCachingExecChain -Dsurefire.failIfNoSpecifiedTests=false > old.txt 2>&1; then echo OLD CODE PASSED; exit 1; fi
+        if ./mvnw -B -ntp -DjavaVersion=17 -pl httpclient5-cache -am test -Dtest=TestCacheRevalidatorBase -Dsurefire.failIfNoSpecifiedTests=false > old.txt 2>&1; then echo OLD CODE PASSED; exit 1; fi
         grep -E "Tests run|ERROR.*[tT]est|BUILD" old.txt | head -30
